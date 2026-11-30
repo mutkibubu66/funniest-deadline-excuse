@@ -13,12 +13,18 @@ ENTRY = (
 )
 
 
+def validate(entry: str) -> None:
+    """Check the entry is one clean line of 1-120 characters, valid UTF-8."""
+    entry.encode("utf-8")  # raises UnicodeEncodeError on invalid text
+    assert 1 <= len(entry) <= 120, f"entry is {len(entry)} chars, must be 1-120"
+    assert entry == entry.strip(), "entry must not have leading/trailing whitespace"
+    assert "\n" not in entry, "entry must be exactly one line"
+
+
 def main() -> None:
     # Gate: the entry must be 1-120 characters of non-whitespace text.
     # The excuse is 116 characters, comfortably inside the limit.
-    assert 1 <= len(ENTRY) <= 120, f"entry is {len(ENTRY)} chars, must be 1-120"
-    assert ENTRY.strip(), "entry must not be only whitespace"
-    assert "\n" not in ENTRY, "entry must be exactly one line"
+    validate(ENTRY)
     os.makedirs("/output", exist_ok=True)
     with open("/output/entry.txt", "w", encoding="utf-8") as f:
         f.write(ENTRY)
